@@ -193,48 +193,18 @@ columns: ${columns.join(", ")}`);
     }
 
     /**
-     * Exports data as CSV with proper escaping of special characters.
-     * Handles quotes, commas, and newlines within values.
-     * @param {Object[]} jsonData - Array of plain objects to export
-     * @param {string[]} [columns] - Column names to include (auto-detected from first row if omitted)
-     * @returns {Exporter} Exporter instance with CSV result
-     * @throws {Error} If data is invalid or contains unsupported types
-     *
-     * @example
-     * Exporter.toCSV(data).download("report.csv");
-     * Exporter.toCSV(data, ["id", "name", "email"]).show();
+     * This is a special case XLS function to convert single HTML string to XLS.
+     * Use the toHTML() to create the actual table,
+     * add anything required like headers to the html output in YOU MAIN CODE
+     * then pass a single hmtl string to this function to create a consolidated XLS.
+     * Chain with download(), show() or result to get required result
+     * for consolidated HTML instead of just for 1 table which toXLS() gives
+     * @param {String} htmlStr
      */
-    static toCSV(jsonData, columns) {
-        const escapeValue = val => {
-            if (val === undefined || val === null)
-                return '""';
-            const str = String(val);
-            if (str.includes('"') || str.includes(",") || str.includes("\n"))
-                return `"${str.replace(/"/g, '""')}"`;
-            return `"${str}"`;
-        };
-
-        const obj = Exporter.#validateAndSetInput(jsonData, columns);
-
-        const colLen = obj.#columns.length;
-        const csvArr = [];
-
-        let rowArr = [];
-        for (let i = 0; i < colLen; i++)
-            rowArr.push(escapeValue(obj.#columns[i]));
-
-        csvArr.push(rowArr.join(","));
-
-        for (let i = 0; i < obj.#data.length; i++) {
-            rowArr = [];
-            for (let j = 0; j < colLen; j++) {
-                rowArr.push(escapeValue(obj.#data[i][obj.#columns[j]]));
-            }
-            csvArr.push(rowArr.join(","));
-        }
-
-        obj.#result = csvArr.join("\n");
-        obj.#mimeType = "text/csv";
+    static toXSLfromHTML(htmlStr) {
+        const obj = new Exporter(constructorKey);
+        obj.#result = htmlStr;
+        obj.#mimeType = 'application/vnd.ms-excel';
         return obj;
     }
 
@@ -283,6 +253,52 @@ columns: ${columns.join(", ")}`);
 
         obj.#result = htmlArr.join("");
         obj.#mimeType = "text/html";
+        return obj;
+    }
+
+    /**
+     * Exports data as CSV with proper escaping of special characters.
+     * Handles quotes, commas, and newlines within values.
+     * @param {Object[]} jsonData - Array of plain objects to export
+     * @param {string[]} [columns] - Column names to include (auto-detected from first row if omitted)
+     * @returns {Exporter} Exporter instance with CSV result
+     * @throws {Error} If data is invalid or contains unsupported types
+     *
+     * @example
+     * Exporter.toCSV(data).download("report.csv");
+     * Exporter.toCSV(data, ["id", "name", "email"]).show();
+     */
+    static toCSV(jsonData, columns) {
+        const escapeValue = val => {
+            if (val === undefined || val === null)
+                return '""';
+            const str = String(val);
+            if (str.includes('"') || str.includes(",") || str.includes("\n"))
+                return `"${str.replace(/"/g, '""')}"`;
+            return `"${str}"`;
+        };
+
+        const obj = Exporter.#validateAndSetInput(jsonData, columns);
+
+        const colLen = obj.#columns.length;
+        const csvArr = [];
+
+        let rowArr = [];
+        for (let i = 0; i < colLen; i++)
+            rowArr.push(escapeValue(obj.#columns[i]));
+
+        csvArr.push(rowArr.join(","));
+
+        for (let i = 0; i < obj.#data.length; i++) {
+            rowArr = [];
+            for (let j = 0; j < colLen; j++) {
+                rowArr.push(escapeValue(obj.#data[i][obj.#columns[j]]));
+            }
+            csvArr.push(rowArr.join(","));
+        }
+
+        obj.#result = csvArr.join("\n");
+        obj.#mimeType = "text/csv";
         return obj;
     }
 
