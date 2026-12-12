@@ -193,6 +193,22 @@ columns: ${columns.join(", ")}`);
     }
 
     /**
+     * This is a special case XLS function to convert single HTML string to XLS.
+     * Use the toHTML() to create the actual table,
+     * add anything required like headers to the html output in YOU MAIN CODE
+     * then pass a single hmtl string to this function to create a consolidated XLS.
+     * Chain with download(), show() or result to get required result
+     * for consolidated HTML instead of just for 1 table which toXLS() gives
+     * @param {String} htmlStr
+     */
+    static toXSLfromHTML(htmlStr) {
+        const obj = new Exporter(constructorKey);
+        obj.#result = htmlStr;
+        obj.#mimeType = 'application/vnd.ms-excel';
+        return obj;
+    }
+
+    /**
      * Exports data as an HTML table with optional HTML escaping.
      * @param {Object[]} jsonData - Array of plain objects to export
      * @param {string[]} [columns] - Column names to include (auto-detected from first row if omitted)
