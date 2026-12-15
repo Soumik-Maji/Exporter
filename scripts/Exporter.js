@@ -163,13 +163,68 @@ columns: ${columns.join(", ")}`);
         const obj = Exporter.#validateAndSetInput(jsonData, columns);
 
         const filtered = obj.#data.map(row => {
-            const newRow = {};
+            const newRow = Object.create(null);
             obj.#columns.forEach(col => newRow[col] = row[col]);
             return newRow;
         });
 
-        obj.#result = JSON.stringify(filtered, null, 2);
+        obj.#result = JSON.stringify(filtered);
         obj.#mimeType = "application/json";
+        return obj;
+    }
+
+    /**
+     * Exports data as COLUMNAR JSON with optional column filtering and ordering.
+     * @param {Object[]} jsonData - Array of plain objects to export
+     * @param {string[]} [columns] - Column names to include (auto-detected from first row if omitted)
+     * @returns {Exporter} Exporter instance with Columnar JSON result
+     * @throws {Error} If data is invalid or contains unsupported types
+     *
+     * @example
+     * Exporter.toColumnarJSON(data).download("data.json");
+     * Exporter.toColumnarJSON(data, ["name", "age"]).show();
+     */
+    static toColumnarJSON(jsonData, columns) {
+        const obj = Exporter.#validateAndSetInput(jsonData, columns);
+
+        const len = obj.#data.length;
+        const res = Object.create(null);
+        for (const col of obj.#columns)
+            res[col] = new Array(len);
+
+        for (let i = 0; i < len; i++) {
+            const row = obj.#data[i];
+            for (const col of obj.#columns)
+                res[col][i] = row[col];
+        }
+
+        obj.#result = JSON.stringify(res);
+        obj.#mimeType = "application/json";
+        return obj;
+    }
+
+    /**
+     * Exports data as NEW LINE DELIMITED JSON with optional column filtering and ordering.
+     * @param {Object[]} jsonData - Array of plain objects to export
+     * @param {string[]} [columns] - Column names to include (auto-detected from first row if omitted)
+     * @returns {Exporter} Exporter instance with New Line Delimited JSON result
+     * @throws {Error} If data is invalid or contains unsupported types
+     *
+     * @example
+     * Exporter.toNDJSON(data).download("data.json");
+     * Exporter.toNDJSON(data, ["name", "age"]).show();
+     */
+    static toNDJSON(jsonData, columns) {
+        const obj = Exporter.#validateAndSetInput(jsonData, columns);
+
+        const res = obj.#data.map(row => {
+            const newRow = Object.create(null);
+            obj.#columns.forEach(col => newRow[col] = row[col]);
+            return JSON.stringify(newRow);
+        }).join("\n");
+
+        obj.#result = res + "\n";
+        obj.#mimeType = "application/x-ndjson";
         return obj;
     }
 
@@ -199,9 +254,11 @@ columns: ${columns.join(", ")}`);
      * then pass a single hmtl string to this function to create a consolidated XLS.
      * Chain with download(), show() or result to get required result
      * for consolidated HTML instead of just for 1 table which toXLS() gives
-     * @param {String} htmlStr
+     * @param {String} htmlStr - proper HTML string to output as XLS file
+     * @returns {Exporter} Exporter instance with HTML table result and Excel MIME type
      */
-    static toXSLfromHTML(htmlStr) {
+    static toXLSfromHTML(htmlStr) {
+        // ADD VALIDATIONS FOR htmlStr
         const obj = new Exporter(constructorKey);
         obj.#result = htmlStr;
         obj.#mimeType = 'application/vnd.ms-excel';
