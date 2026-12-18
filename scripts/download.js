@@ -10,16 +10,22 @@
  * download(csvData, "report.csv", "text/csv");
  */
 export function download(data, fileName, mimeType = "text/plain") {
-  if (!data)
-    throw new Error("data cannot be empty");
-  if (!fileName || fileName.trim() === "")
-    throw new Error("file name is required");
+  if (!isString(data))
+    throw new Error("data has to be a string");
+  if (!isString(fileName) || fileName.trim() === "")
+    throw new Error("fileName has to be a non-empty string");
+  if (!isString(mimeType))
+    throw new Error("mime type has to be a string");
+
+  mimeType = mimeType.trim() || "text/plain";
 
   const blob = new Blob([data], { type: mimeType });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
   a.download = fileName;
-  a.click();
-  URL.revokeObjectURL(url);
+  try { a.click(); }
+  finally { setTimeout(() => URL.revokeObjectURL(url), 500); }
 }
+
+function isString(val) { return typeof val === 'string' || val instanceof String; }

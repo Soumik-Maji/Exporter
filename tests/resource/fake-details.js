@@ -1,4 +1,4 @@
-[
+export const tmpdata = [
   {
     "Serial Number": "1",
     "Job Name": "automotive engineer",
@@ -19,7 +19,7 @@
     "Serial Number": "3",
     "Job Name": "child psychotherapist",
     "Frequency": null,
-    "Status": "in progress",
+    "Status": undefined,
     "Start Time": "11:41 AM",
     "End Time": "3:56 PM"
   },

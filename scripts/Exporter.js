@@ -164,7 +164,7 @@ columns: ${columns.join(", ")}`);
 
     const filtered = obj.#data.map(row => {
       const newRow = Object.create(null);
-      obj.#columns.forEach(col => newRow[col] = row[col]);
+      obj.#columns.forEach(col => newRow[col] = row[col] === undefined ? null : row[col]);
       return newRow;
     });
 
@@ -219,7 +219,7 @@ columns: ${columns.join(", ")}`);
 
     const res = obj.#data.map(row => {
       const newRow = Object.create(null);
-      obj.#columns.forEach(col => newRow[col] = row[col]);
+      obj.#columns.forEach(col => newRow[col] = row[col] === undefined ? null : row[col]);
       return JSON.stringify(newRow);
     }).join("\n");
 
