@@ -18,7 +18,7 @@
   {
     "Serial Number": "3",
     "Job Name": "child psychotherapist",
-    "Frequency": "hourly",
+    "Frequency": null,
     "Status": "in progress",
     "Start Time": "11:41 AM",
     "End Time": "3:56 PM"
