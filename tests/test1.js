@@ -1,4 +1,4 @@
-import { Exporter } from "../../scripts/Exporter.js";
+import { Exporter } from "../scripts/Exporter.js";
 import { readJSON } from "./readFile.js";
 
 export async function main() {
