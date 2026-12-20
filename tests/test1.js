@@ -1,10 +1,6 @@
 import { Exporter } from "../scripts/Exporter.js";
-import { readJSON } from "./readFile.js";
 
 export async function main() {
-  // const path = "./tests/resource/fake-details.json";
-  // const data = await readJSON(path);
-
   const data = [
     {
       name: "Sam O'Brien",

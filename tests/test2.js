@@ -1,10 +1,7 @@
 import { Exporter } from "../scripts/Exporter.js";
-import { readJSON } from "./readFile.js";
+import { tmpdata as data } from "./fake-details.js";
 
 export async function main() {
-  const path = "./tests/resource/fake-details.json";
-  const data = await readJSON(path);
-
   console.log("original data");
   console.table(data);
 
@@ -28,7 +25,7 @@ export async function main() {
   // document.body.innerHTML = passHTML;
 
   console.log("XLS from HTML");
-  Exporter.toXSLfromHTML(passHTML)
+  Exporter.toXLSfromHTML(passHTML)
     .show()
   // .download('table.xls', 'application/vnd.ms-excel');
 

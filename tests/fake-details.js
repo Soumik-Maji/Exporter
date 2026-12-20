@@ -168,3 +168,67 @@ export const tmpdata = [
     "End Time": "7:35 AM"
   }
 ]
+
+export const xmlData1 = [
+  {
+    id: 1,
+    name: "Alice",
+    "first name": "Alice Smith",
+    "customer-id": "C101",
+    "customer@id": "C102",
+    "123code": "X001",
+    "_private": "secret",
+    "-prefix": "dash",
+    ".prefix": "dot",
+    "": "empty column name",
+    "city/state": "Bangalore",
+    "department & role": "Engineering & Development",
+    description: "Tom < Jerry > Bob",
+    quote: 'She said "Hello"',
+    apostrophe: "It's working",
+    unicode: "東京 – café – नमस्ते",
+    empty: "",
+    nullValue: null,
+    undefinedValue: undefined,
+    numberValue: 123.45,
+    booleanValue: true,
+    dateValue: new Date("2026-12-20T10:00:00Z"),
+    controlChar: "Hello\u0001World"
+  },
+  {
+    id: 2,
+    name: "Bob",
+    "first name": "Bob Jones",
+    "customer-id": "C201",
+    "customer@id": "C202",
+    "123code": "X002",
+    "_private": "hidden",
+    "-prefix": "another-dash",
+    ".prefix": "another-dot",
+    "": "another empty column",
+    "city/state": "Chennai",
+    "department & role": "Research",
+    description: "A & B",
+    quote: 'Another "quote"',
+    apostrophe: "Don't panic",
+    unicode: "München – 東京",
+    empty: "",
+    nullValue: null,
+    undefinedValue: undefined,
+    numberValue: -42,
+    booleanValue: false,
+    dateValue: new Date("2026-12-21T10:00:00Z"),
+    controlChar: "Normal text"
+  }
+];
+
+export const xmlData2 = [{
+  "customer@id": 1,
+  "customer.id": 2,
+  "customer id": 3,
+  customer_id: 4,
+  "customer///id": 5,
+  "123name": 6,
+  _123name: 7,
+  "@123name": 8
+}];

@@ -380,13 +380,36 @@ columns: ${columns.join(", ")}`);
         .replace(/>/g, '&gt;');
     };
     const sanitizeTag = (name) => {
-      return name
+      let tag = name.trim()
         .replace(/\s+/g, '_')  // All spaces to underscore
-        .replace(/[^a-zA-Z0-9_-]/g, '')  // Remove invalid chars
-        .replace(/^[0-9]/, '_$&');  // Prepend _ if starts with number
+        .replace(/[^a-zA-Z0-9_.-]/g, '_');  // Remove invalid chars
+
+      if (!/^[a-zA-Z_]/.test(tag))  // XML names cannot start with a digit, hyphen, period
+        tag = `_${tag}`;
+
+      if (/^xml/i.test(tag))  // Avoid reserved XML prefixes
+        tag = `_${tag}`;
+
+      return tag || '_';
     };
 
     const obj = Exporter.#validateAndSetInput(jsonData, columns);
+
+    // Generate unique XML tag names
+    const tagMap = new Map();
+    const usedTags = new Set();
+
+    for (const col of obj.#columns) {
+      const baseTag = sanitizeTag(col);
+      let tag = baseTag;
+      let suffix = 2;
+
+      while (usedTags.has(tag))
+        tag = `${baseTag}_${suffix++}`;
+
+      usedTags.add(tag);
+      tagMap.set(col, tag);
+    }
 
     const colLen = obj.#columns.length;
     const xmlArr = [`<?xml version="1.0" encoding="UTF-8"?><records>`];
@@ -394,11 +417,9 @@ columns: ${columns.join(", ")}`);
     for (let i = 0; i < obj.#data.length; i++) {
       const rowStr = [];
       for (let j = 0; j < colLen; j++) {
-        const sanitizedTag = sanitizeTag(obj.#columns[j]);
-        if (!sanitizedTag)
-          throw new Error(`column "${obj.#columns[j]}" produces invalid XML tag name`);
-
-        rowStr.push(`<${sanitizedTag}>${escapeXML(obj.#data[i][obj.#columns[j]])}</${sanitizedTag}>`);
+        const col = obj.#columns[j];
+        const tag = tagMap.get(col);
+        rowStr.push(`<${tag}>${escapeXML(obj.#data[i][obj.#columns[j]])}</${tag}>`);
       }
       xmlArr.push(`<row>${rowStr.join("")}</row>`);
     }

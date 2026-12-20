@@ -1,2 +1,2 @@
-import { main } from "./tests/test3.js";
+import { main } from "./tests/test2.js";
 await main()
