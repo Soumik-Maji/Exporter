@@ -1,11 +1,10 @@
-import { download } from "../scripts/download.js";
 import { Exporter } from "../scripts/Exporter.js";
 import { tmpdata, xmlData1, xmlData2 } from "./fake-details.js";
 
 export async function main() {
-  // const cols = ["Serial Number", "Job Name", "Frequency", "Status"];
+  const cols = ["Serial Number", "Job Name", "Frequency", "Status"];
 
-  const xd = tmpdata;
+  const xd = xmlData2;
 
   console.table(xd);
 

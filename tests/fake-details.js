@@ -171,7 +171,7 @@ export const tmpdata = [
 
 export const xmlData1 = [
   {
-    id: 1,
+    "@id": 1,
     name: "Alice",
     "first name": "Alice Smith",
     "customer-id": "C101",
@@ -196,7 +196,7 @@ export const xmlData1 = [
     controlChar: "Hello\u0001World"
   },
   {
-    id: 2,
+    "@id": 2,
     name: "Bob",
     "first name": "Bob Jones",
     "customer-id": "C201",
@@ -225,10 +225,15 @@ export const xmlData1 = [
 export const xmlData2 = [{
   "customer@id": 1,
   "customer.id": 2,
-  "customer id": 3,
+  "customer id_2": 3,
   customer_id: 4,
   "customer///id": 5,
   "123name": 6,
   _123name: 7,
-  "@123name": 8
+  "@123name": 8,
+  "@": 9,
+  "@@": 10,
+  "@@anothername": 11,
+  "@customer@id": 12,
+  "@customer_id": 13
 }];

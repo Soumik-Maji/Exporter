@@ -372,12 +372,13 @@ columns: ${columns.join(", ")}`);
    * Exporter.toXML(data, ["id", "name"]).show();
    */
   static toXML(jsonData, columns) {
-    const escapeXML = (val) => {
+    const escapeXML = (val, isAttr = false) => {
       if (val === undefined || val === null) return '';
-      return String(val)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
+      let s = String(val).replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      if (isAttr)
+        s = s.replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+      return s;
     };
     const sanitizeTag = (name) => {
       let tag = name.trim()
@@ -395,33 +396,67 @@ columns: ${columns.join(", ")}`);
 
     const obj = Exporter.#validateAndSetInput(jsonData, columns);
 
-    // Generate unique XML tag names
+    // Identify elements and attributes and generate base tags
+    const tagInfo = obj.#columns.map(col => {
+      const isAttr = col.startsWith('@');
+      const name = isAttr ? col.slice(1) : col;
+      const sanitizedTag = sanitizeTag(name);
+
+      return {
+        col,
+        isAttr,
+        name: sanitizedTag,
+        natural: name === sanitizedTag
+      };
+    });
+
+    // Generate unique XML tag names, prioritizing natural names
     const tagMap = new Map();
-    const usedTags = new Set();
 
-    for (const col of obj.#columns) {
-      const baseTag = sanitizeTag(col);
-      let tag = baseTag;
-      let suffix = 2;
+    for (const isAttr of [false, true]) {
+      const group = tagInfo.filter(info => info.isAttr === isAttr);
 
-      while (usedTags.has(tag))
-        tag = `${baseTag}_${suffix++}`;
+      // Reserve naturally occurring names first
+      const usedTags = new Set(
+        group.filter(info => info.natural).map(info => info.name)
+      );
 
-      usedTags.add(tag);
-      tagMap.set(col, tag);
+      for (const info of group) {
+        let tag = info.name;
+
+        if (!info.natural) {
+          let suffix = 2;
+
+          while (usedTags.has(tag))
+            tag = `${info.name}_${suffix++}`;
+
+          usedTags.add(tag);
+        }
+
+        tagMap.set(info.col, {
+          tag,
+          isAttr: info.isAttr
+        });
+      }
     }
 
     const colLen = obj.#columns.length;
     const xmlArr = [`<?xml version="1.0" encoding="UTF-8"?><records>`];
 
     for (let i = 0; i < obj.#data.length; i++) {
-      const rowStr = [];
+      const attrArr = [];
+      const rowArr = [];
       for (let j = 0; j < colLen; j++) {
         const col = obj.#columns[j];
-        const tag = tagMap.get(col);
-        rowStr.push(`<${tag}>${escapeXML(obj.#data[i][obj.#columns[j]])}</${tag}>`);
+        const { tag, isAttr } = tagMap.get(col);
+        const val = escapeXML(obj.#data[i][col], isAttr);
+
+        if (isAttr)
+          attrArr.push(`${tag}="${val}"`);
+        else
+          rowArr.push(`<${tag}>${val}</${tag}>`)
       }
-      xmlArr.push(`<row>${rowStr.join("")}</row>`);
+      xmlArr.push(`<row${attrArr.length ? " " + attrArr.join(" ") : ""}>${rowArr.join("")}</row>`);
     }
     xmlArr.push("</records>");
 
