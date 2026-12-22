@@ -248,17 +248,19 @@ columns: ${columns.join(", ")}`);
   }
 
   /**
-   * This is a special case XLS function to convert single HTML string to XLS.
-   * Use the toHTML() to create the actual table,
-   * add anything required like headers to the html output in YOU MAIN CODE
-   * then pass a single hmtl string to this function to create a consolidated XLS.
-   * Chain with download(), show() or result to get required result
-   * for consolidated HTML instead of just for 1 table which toXLS() gives
-   * @param {String} htmlStr - proper HTML string to output as XLS file
-   * @returns {Exporter} Exporter instance with HTML table result and Excel MIME type
+   * Exports a custom HTML string using Excel MIME type.
+   * Use toHTML() to generate HTML tables, then concatenate additional HTML elements (headers, titles, styles, etc.)
+   * in YOUR MAIN CODE before passing the consolidated HTML string to this function.
+   * Chain with download(), show() or access result to retrieve the generated output.
+   *
+   * Note: This generates HTML content, not a native XLS file.
+   * @param {string} htmlStr - Non-empty HTML string to export
+   * @returns {Exporter} Exporter instance with HTML result and Excel MIME type
    */
   static toXLSfromHTML(htmlStr) {
-    // ADD VALIDATIONS FOR htmlStr
+    if (typeof htmlStr !== 'string' || htmlStr.trim().length === 0)
+      throw new Error("Passed html string should be a non-empty string. Suggestion: Use toHTML().result for proper tables.");
+
     const obj = new Exporter(constructorKey);
     obj.#result = htmlStr;
     obj.#mimeType = 'application/vnd.ms-excel';
