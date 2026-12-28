@@ -8,3 +8,21 @@ implement json to -
 Planning on doing the validation in 2 steps.
 step 1 - validate the data along with columns as a whole. like data is array check, columns check, etc.
 step 2 - a validation function which can be called for every row. checks for row validity, data type, column presence, etc.
+
+------------------------------------------------------------------------
+
+SYNC with toJSON-converter
+
+1. [DONE] change all occurences of HTMLoutput to throw new Error()
+2. [DONE] decouple convertor & data reader
+
+3. [NOT NEEDED] add some way to read from command line as well
+
+4. [DONE] add NDJSON parsing (new line delimited single jsons)
+5. [DONE] add ColumnarJson parsing (assume standard columnar format)
+6. [NOT NEEDED] add FixedWidth parsing (pass a list of lengths[int] to it)
+7. [CHECK IF NEEDED] add HTML parsing (handle all cases of - mulitple tables, merged columns & rows, etc.)
+
+8. [NOT NEEDED] add SQL parsing (reading is impossible sync for Exporter only)
+
+1000. [LATER ADDITION] add YAML parsing (complex due to it's indentation syntax)
